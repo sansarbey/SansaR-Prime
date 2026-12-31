@@ -1,0 +1,19 @@
+<resources>
+    <string name="sync_offline">Çevrimdışı</string>
+    <string name="sync_server_error">Senkronizasyon kullanılamıyor</string>
+    <string name="sync_authentication">Tekrar giriş yapın</string>
+    <string name="sync_saved_at">Kaydedildi: %1$s</string>
+    <string name="sync_saved_unknown">Kayıtlı veriler kullanılıyor</string>
+    <string name="sync_retry">Tekrar Dene</string>
+    <string name="sync_refreshing">Yenileniyor</string>
+    <string name="library_title">Kitaplık</string>
+    <string name="history_title">İzleme Geçmişi</string>
+    <string name="history_open">İzleme geçmişini aç</string>
+    <string name="calendar_open">Yayın takvimini aç</string>
+    <string name="library_empty">Burada henüz kayıtlı içerik yok.</string>
+    <string name="history_empty">Henüz izlenen içerik yok.</string>
+    <string name="sync_loading">Kayıtlı veriler yükleniyor</string>
+    <string name="loading">Yükleniyor</string>
+    <string name="sync_no_cache">Kayıtlı veri yok</string>
+    <string name="history_back">Geri</string>
+</resources>

@@ -1,0 +1,47 @@
+{
+  "name": "@conduit/server",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "conduit": "./dist/cli.js"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter @conduit/updates build && tsc -p tsconfig.json",
+    "check": "pnpm --filter @conduit/updates build && tsc -p tsconfig.json --noEmit",
+    "cli": "tsx src/cli.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:built": "node dist/migrate.js",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@fastify/cors": "11.4.3",
+    "@fastify/sensible": "6.0.8",
+    "@sinclair/typebox": "0.34.52",
+    "better-auth": "1.7.31",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "ws": "8.23.4",
+    "@conduit/updates": "workspace:*"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.3",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vitest": "5.1.2"
+  },
+  "files": [
+    "dist",
+    "drizzle"
+  ]
+}

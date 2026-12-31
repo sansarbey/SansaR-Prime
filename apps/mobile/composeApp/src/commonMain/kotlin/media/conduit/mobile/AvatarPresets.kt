@@ -1,0 +1,111 @@
+package media.conduit.mobile
+
+internal data class AvatarPreset(val id: String, val label: String, val url: String)
+
+internal val BundledAvatars: List<AvatarPreset> = listOf(
+    "walter.webp" to "Walter",
+    "jesse.webp" to "Jesse",
+    "saul.webp" to "Saul",
+    "shelby.webp" to "Shelby",
+    "wednesday.webp" to "Wednesday",
+    "sherlock.webp" to "Sherlock",
+    "dexter.webp" to "Dexter",
+    "joker.webp" to "Joker",
+    "harley.webp" to "Harley",
+    "tony.webp" to "Tony",
+    "widow.webp" to "Widow",
+    "harry.webp" to "Harry",
+    "hermione.webp" to "Hermione",
+    "jonsnow.webp" to "Jon Snow",
+    "daenerys.webp" to "Daenerys",
+    "arya.webp" to "Arya",
+    "tyrion.webp" to "Tyrion",
+    "cersei.webp" to "Cersei",
+    "profesor.webp" to "Profesör",
+    "tokyo.webp" to "Tokyo",
+    "nairobi.webp" to "Nairobi",
+    "eleven.webp" to "Eleven",
+    "neo.webp" to "Neo",
+    "soprano.webp" to "Soprano",
+    "sparrow.webp" to "Sparrow",
+    "house.webp" to "House",
+    "sheldon.webp" to "Sheldon",
+    "penny.webp" to "Penny",
+    "michael.webp" to "Michael",
+    "dwight.webp" to "Dwight",
+    "pam.webp" to "Pam",
+    "rachel.webp" to "Rachel",
+    "monica.webp" to "Monica",
+    "phoebe.webp" to "Phoebe",
+    "joey.webp" to "Joey",
+    "meredith.webp" to "Meredith",
+    "carrie.webp" to "Carrie",
+    "beth.webp" to "Beth",
+    "katniss.webp" to "Katniss",
+    "villanelle.webp" to "Villanelle",
+    "elsa.webp" to "Elsa",
+    "olaf.webp" to "Olaf",
+    "moana.webp" to "Moana",
+    "rapunzel.webp" to "Rapunzel",
+    "simba.webp" to "Simba",
+    "stitch.webp" to "Stitch",
+    "shrek.webp" to "Shrek",
+    "po.webp" to "Po",
+    "gru.webp" to "Gru",
+    "mcqueen.webp" to "McQueen",
+    "woody.webp" to "Woody",
+    "buzz.webp" to "Buzz",
+    "incredible.webp" to "Incredible",
+    "miles.webp" to "Miles",
+    "pikachu.webp" to "Pikachu",
+    "sunger.webp" to "Sünger Bob",
+    "patrick.webp" to "Patrick",
+    "scooby.webp" to "Scooby",
+    "garfield.webp" to "Garfield",
+    "mickey.webp" to "Mickey",
+).map { (file, label) ->
+    AvatarPreset(
+        id = file.removeSuffix(".webp"),
+        label = label,
+        url = "file:///android_asset/avatar/$file",
+    )
+}
+
+internal data class PresetAddon(
+    val name: String,
+    val description: String,
+    val manifestUrl: String,
+)
+
+internal val BundledPresetAddons: List<PresetAddon> = listOf(
+    PresetAddon(
+        name = "Cinemeta (Film & Dizi Kataloğu)",
+        description = "Popüler ve yeni film/dizi katalogları ve meta verileri",
+        manifestUrl = "https://v3-cinemeta.strem.io/manifest.json",
+    ),
+    PresetAddon(
+        name = "Türkçe Altyazı+ (Film, Dizi & Anime)",
+        description = "Film, dizi ve animeler için topluluk Türkçe altyazı kaynağı",
+        manifestUrl = "https://streamio-turkce-addon.vercel.app/manifest.json",
+    ),
+    PresetAddon(
+        name = "OpenSubtitles v3 (Türkçe Altyazı)",
+        description = "Film ve diziler için otomatik Türkçe altyazı kaynağı",
+        manifestUrl = "https://opensubtitles-v3.strem.io/manifest.json",
+    ),
+    PresetAddon(
+        name = "OpenSubtitles PRO (Ek Altyazı)",
+        description = "Alternatif hızlı altyazı sağlayıcısı",
+        manifestUrl = "https://opensubtitles.stremio.homes/manifest.json",
+    ),
+    PresetAddon(
+        name = "WatchHub (Resmi Platformlar)",
+        description = "Resmi yayın platformu bağlantıları",
+        manifestUrl = "https://watchhub.strem.io/manifest.json",
+    ),
+    PresetAddon(
+        name = "Public Domain Movies (Ücretsiz Filmler)",
+        description = "Telifsiz klasik ve bağımsız film yayınları (doğrudan oynatır)",
+        manifestUrl = "https://publicdomainmovies.info/manifest.json",
+    ),
+)

@@ -1,0 +1,468 @@
+[
+  {
+    "name": "resource capability honors type and prefix",
+    "action": {
+      "type": "supportsResource",
+      "manifest": {
+        "resources": [{ "name": "stream", "types": ["movie"], "idPrefixes": ["tt"] }]
+      },
+      "resource": "stream",
+      "mediaType": "movie",
+      "id": "tt123"
+    },
+    "expected": true
+  },
+  {
+    "name": "resource URL encodes extras",
+    "action": {
+      "type": "buildResourceUrl",
+      "manifestUrl": "https://example.com/manifest.json",
+      "resource": "catalog",
+      "mediaType": "movie",
+      "id": "popular",
+      "extras": [{ "name": "search", "value": "The Matrix" }]
+    },
+    "expected": "https://example.com/catalog/movie/popular/search=The%20Matrix.json"
+  },
+  {
+    "name": "long playback completes in the final two minutes",
+    "action": {
+      "type": "isPlaybackComplete",
+      "positionMs": 500000,
+      "durationMs": 600000
+    },
+    "expected": true
+  },
+  {
+    "name": "invalid leap day is rejected",
+    "action": {
+      "type": "releaseDateKey",
+      "value": "2023-02-29"
+    },
+    "expected": null
+  },
+  {
+    "name": "watched final episode with no upcoming episode is completed",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "completed",
+      "videoIndex": 1
+    }
+  },
+  {
+    "name": "completed movie is hidden without metadata",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "movie",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "completed"
+    }
+  },
+  {
+    "name": "series without metadata is unresolved",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "caught-up"
+    }
+  },
+  {
+    "name": "series with missing anchor is unresolved",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "missing",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 9,
+        "episode": 9,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "caught-up"
+    }
+  },
+  {
+    "name": "unavailable undated later episode prevents completion",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        },
+        {
+          "id": "future",
+          "season": 2,
+          "episode": 1,
+          "available": false
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "caught-up",
+      "videoIndex": 2
+    }
+  },
+  {
+    "name": "distant future season prevents completion",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        },
+        {
+          "id": "future",
+          "season": 2,
+          "episode": 1,
+          "released": "2027-10-02",
+          "available": false
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "scheduled",
+      "videoIndex": 2
+    }
+  },
+  {
+    "name": "new episode returns a completed series to next up",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        },
+        {
+          "id": "next",
+          "season": 1,
+          "episode": 3
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "next-up",
+      "videoIndex": 2
+    }
+  },
+  {
+    "name": "rewatching a completed series resumes",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 5000,
+        "durationMs": 100000,
+        "watched": false
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "in-progress",
+      "videoIndex": 1
+    }
+  },
+  {
+    "name": "watched later episodes and duplicate IDs do not become next up",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        },
+        {
+          "id": "next",
+          "season": 1,
+          "episode": 3
+        },
+        {
+          "id": "duplicate",
+          "season": 1,
+          "episode": 3
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000,
+      "watchedVideoIds": ["next"]
+    },
+    "expected": {
+      "kind": "completed",
+      "videoIndex": 1
+    }
+  },
+  {
+    "name": "specials do not keep a regular series unfinished",
+    "action": {
+      "type": "continueWatching",
+      "progress": {
+        "videoId": "finale",
+        "mediaType": "series",
+        "mediaId": "finished-show",
+        "season": 1,
+        "episode": 2,
+        "positionMs": 100000,
+        "durationMs": 100000,
+        "watched": true
+      },
+      "videos": [
+        {
+          "id": "first",
+          "season": 1,
+          "episode": 1
+        },
+        {
+          "id": "finale",
+          "season": 1,
+          "episode": 2
+        },
+        {
+          "id": "special",
+          "season": 0,
+          "episode": 3,
+          "released": "2027-01-01"
+        }
+      ],
+      "today": "2026-10-02",
+      "nowMs": 1790942400000
+    },
+    "expected": {
+      "kind": "completed",
+      "videoIndex": 1
+    }
+  },
+  {
+    "name": "three-letter language tags resolve to the stored preference code",
+    "action": {
+      "type": "languageCode",
+      "language": "swe"
+    },
+    "expected": "sv"
+  },
+  {
+    "name": "an untagged track takes its language from the label",
+    "action": {
+      "type": "languageCode",
+      "language": "und",
+      "label": "Türkçe (Forced)"
+    },
+    "expected": "tr"
+  },
+  {
+    "name": "home rows follow saved order and keep host fields",
+    "action": {
+      "type": "arrangeHomeRows",
+      "catalogs": [
+        { "key": "cinemeta:movie:top", "title": "Popular - Movie", "addonId": "a1" },
+        { "key": "cinemeta:series:top", "title": "Popular - Series", "addonId": "a1" }
+      ],
+      "settings": [{ "key": "cinemeta:series:top", "enabled": false, "title": "Shows" }]
+    },
+    "expected": [
+      {
+        "key": "cinemeta:series:top",
+        "title": "Shows",
+        "defaultTitle": "Popular - Series",
+        "enabled": false,
+        "addonId": "a1"
+      },
+      {
+        "key": "cinemeta:movie:top",
+        "title": "Popular - Movie",
+        "defaultTitle": "Popular - Movie",
+        "enabled": true,
+        "addonId": "a1"
+      }
+    ]
+  },
+  {
+    "name": "collection sources take turns and keep host fields",
+    "action": {
+      "type": "mergeCollection",
+      "sources": [
+        [
+          { "id": "tt1", "type": "movie", "name": "One", "releaseInfo": "1999" },
+          { "id": "tt2", "type": "movie", "name": "Two" }
+        ],
+        [
+          { "id": "tt3", "type": "series", "name": "Three" },
+          { "id": "tt1", "type": "movie", "name": "One again" }
+        ]
+      ]
+    },
+    "expected": [
+      { "id": "tt1", "type": "movie", "name": "One", "releaseInfo": "1999" },
+      { "id": "tt3", "type": "series", "name": "Three" },
+      { "id": "tt2", "type": "movie", "name": "Two" }
+    ]
+    },
+    {
+    "name": "a rating limit hides older and unknown ratings",
+    "action": {
+      "type": "allowedRatings",
+      "maxAge": 10,
+      "ratings": ["PG", "PG-13", "TV-Y7", "FSK 6", "NR", null]
+    },
+    "expected": [true, false, true, true, false, false]
+  }
+]
