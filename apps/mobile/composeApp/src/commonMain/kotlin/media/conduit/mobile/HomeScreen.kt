@@ -1,8 +1,12 @@
 package media.conduit.mobile
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -163,8 +167,14 @@ internal fun HomeScreen(
         } ?: seriesCatalogs.firstOrNull()
         preferred?.items?.take(10).orEmpty()
     }
-    var focusedItem by remember { mutableStateOf<CatalogItem?>(null) }
-    val activeHero = focusedItem ?: hero ?: visibleCatalogs.firstOrNull()?.items?.firstOrNull()
+    var pendingFocusedItem by remember { mutableStateOf<CatalogItem?>(null) }
+    var displayedFocusedItem by remember { mutableStateOf<CatalogItem?>(null) }
+    LaunchedEffect(pendingFocusedItem) {
+        val next = pendingFocusedItem ?: return@LaunchedEffect
+        delay(160L)
+        displayedFocusedItem = next
+    }
+    val activeHero = displayedFocusedItem ?: hero ?: visibleCatalogs.firstOrNull()?.items?.firstOrNull()
     var activeHeroDescription by remember(activeHero?.id) { mutableStateOf(activeHero?.description) }
     LaunchedEffect(activeHero?.id, activeHero?.description) {
         val raw = activeHero?.description
@@ -300,7 +310,7 @@ internal fun HomeScreen(
                                 item = item,
                                 watch = posterWatches[titleKey(item.type, item.id)],
                                 metadataCache = metadataCache,
-                                onFocus = { focusedItem = it },
+                                onFocus = { pendingFocusedItem = it },
                                 onClick = { onSelect(item, null) },
                                 onActions = { actionTarget = MediaActionTarget(item, MediaActionContext.Browse, latestProgress(sync.snapshot, item)) },
                             )
@@ -317,7 +327,7 @@ internal fun HomeScreen(
                             posterWatches = posterWatches,
                             metadataCache = metadataCache,
                             snapshot = sync.snapshot,
-                            onFocus = { focusedItem = it },
+                            onFocus = { pendingFocusedItem = it },
                             onSelect = { onSelect(it, null) },
                             onActions = { actionTarget = MediaActionTarget(it, MediaActionContext.Browse, latestProgress(sync.snapshot, it)) },
                         )
@@ -331,7 +341,7 @@ internal fun HomeScreen(
                             posterWatches = posterWatches,
                             metadataCache = metadataCache,
                             snapshot = sync.snapshot,
-                            onFocus = { focusedItem = it },
+                            onFocus = { pendingFocusedItem = it },
                             onSelect = { onSelect(it, null) },
                             onActions = { actionTarget = MediaActionTarget(it, MediaActionContext.Browse, latestProgress(sync.snapshot, it)) },
                         )
@@ -458,9 +468,10 @@ private fun NuvioHomeBanner(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = PageGutter, end = PageGutter, top = 28.dp, bottom = 6.dp)
+            .height(236.dp)
+            .padding(start = PageGutter, end = PageGutter, top = 16.dp, bottom = 8.dp)
             .widthIn(max = 560.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
     ) {
         val logoUrl = item.logo?.takeIf(String::isNotBlank)
         if (logoUrl != null) {
@@ -581,12 +592,27 @@ private fun NuvioExpandablePosterCard(
     }
     val cardWidth by animateDpAsState(
         targetValue = if (expanded) 244.dp else 112.dp,
-        animationSpec = tween(320),
+        animationSpec = tween(380, easing = FastOutSlowInEasing),
         label = "nuvio-card-width",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isFocused) Color.White else Color.Transparent,
+        animationSpec = tween(160),
+        label = "nuvio-card-border",
+    )
+    val focusScale by animateFloatAsState(
+        targetValue = if (isFocused && !expanded) 1.04f else 1f,
+        animationSpec = tween(160),
+        label = "nuvio-card-scale",
     )
     Box(
         modifier = Modifier
             .width(cardWidth)
+            .height(216.dp)
+            .graphicsLayer {
+                scaleX = focusScale
+                scaleY = focusScale
+            }
             .onFocusChanged { state ->
                 val f = state.isFocused || state.hasFocus
                 if (f != isFocused) {
@@ -594,17 +620,19 @@ private fun NuvioExpandablePosterCard(
                     if (f) onFocus(item)
                 }
             }
-            .then(
-                if (isFocused) Modifier.border(2.dp, Color.White, RoundedCornerShape(10.dp)).padding(3.dp)
-                else Modifier
-            )
-            .clip(RoundedCornerShape(10.dp))
-            .focusable()
-            .combinedClickable(onClick = onClick, onLongClick = onActions),
+            .border(2.dp, borderColor, RoundedCornerShape(10.dp))
+            .padding(3.dp)
+            .clip(RoundedCornerShape(8.dp)),
     ) {
         if (expanded) {
             val wideArt = item.background?.takeIf(String::isNotBlank) ?: item.poster
-            Box(Modifier.fillMaxWidth().height(168.dp).background(Color(0xFF18181B))) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF18181B))
+                    .focusable()
+                    .combinedClickable(onClick = onClick, onLongClick = onActions),
+            ) {
                 AsyncImage(
                     model = wideArt,
                     contentDescription = item.name,
