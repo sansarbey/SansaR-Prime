@@ -268,34 +268,6 @@ internal fun HomeScreen(
         if (visibleCatalogs.isEmpty() && (loading || allowed.checking)) {
             item(key = "loading") { CatalogSkeleton() }
         }
-        if (top10Movies.isNotEmpty()) {
-            item(key = "top10-movies") {
-                Top10Shelf(
-                    title = "Haftanın En İyi 10 Filmi",
-                    items = top10Movies,
-                    posterWatches = posterWatches,
-                    metadataCache = metadataCache,
-                    snapshot = sync.snapshot,
-                    onFocus = { focusedItem = it },
-                    onSelect = { onSelect(it, null) },
-                    onActions = { actionTarget = MediaActionTarget(it, MediaActionContext.Browse, latestProgress(sync.snapshot, it)) },
-                )
-            }
-        }
-        if (top10Series.isNotEmpty()) {
-            item(key = "top10-series") {
-                Top10Shelf(
-                    title = "Haftanın En İyi 10 Dizisi",
-                    items = top10Series,
-                    posterWatches = posterWatches,
-                    metadataCache = metadataCache,
-                    snapshot = sync.snapshot,
-                    onFocus = { focusedItem = it },
-                    onSelect = { onSelect(it, null) },
-                    onActions = { actionTarget = MediaActionTarget(it, MediaActionContext.Browse, latestProgress(sync.snapshot, it)) },
-                )
-            }
-        }
         catalogError?.let { message ->
             item(key = "error") {
                 Surface(color = SettingsGroupColor, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(horizontal = PageGutter).fillMaxWidth()) {
@@ -306,7 +278,8 @@ internal fun HomeScreen(
                 }
             }
         }
-        visibleCatalogs.forEach { catalog ->
+        val top10InsertIndex = minOf(2, visibleCatalogs.size)
+        visibleCatalogs.forEachIndexed { catalogIndex, catalog ->
             item(key = catalog.key) {
                 Shelf(
                     catalog.title,
@@ -332,6 +305,36 @@ internal fun HomeScreen(
                                 onActions = { actionTarget = MediaActionTarget(item, MediaActionContext.Browse, latestProgress(sync.snapshot, item)) },
                             )
                         }
+                    }
+                }
+            }
+            if (catalogIndex + 1 == top10InsertIndex) {
+                if (top10Movies.isNotEmpty()) {
+                    item(key = "top10-movies") {
+                        Top10Shelf(
+                            title = "Haftanın En İyi 10 Filmi",
+                            items = top10Movies,
+                            posterWatches = posterWatches,
+                            metadataCache = metadataCache,
+                            snapshot = sync.snapshot,
+                            onFocus = { focusedItem = it },
+                            onSelect = { onSelect(it, null) },
+                            onActions = { actionTarget = MediaActionTarget(it, MediaActionContext.Browse, latestProgress(sync.snapshot, it)) },
+                        )
+                    }
+                }
+                if (top10Series.isNotEmpty()) {
+                    item(key = "top10-series") {
+                        Top10Shelf(
+                            title = "Haftanın En İyi 10 Dizisi",
+                            items = top10Series,
+                            posterWatches = posterWatches,
+                            metadataCache = metadataCache,
+                            snapshot = sync.snapshot,
+                            onFocus = { focusedItem = it },
+                            onSelect = { onSelect(it, null) },
+                            onActions = { actionTarget = MediaActionTarget(it, MediaActionContext.Browse, latestProgress(sync.snapshot, it)) },
+                        )
                     }
                 }
             }
@@ -592,7 +595,7 @@ private fun NuvioExpandablePosterCard(
                 }
             }
             .then(
-                if (isFocused) Modifier.border(2.dp, Color.White, RoundedCornerShape(10.dp))
+                if (isFocused) Modifier.border(2.dp, Color.White, RoundedCornerShape(10.dp)).padding(3.dp)
                 else Modifier
             )
             .clip(RoundedCornerShape(10.dp))
@@ -670,19 +673,18 @@ private fun Top10Shelf(
     Shelf(title) {
         LazyRow(
             contentPadding = PaddingValues(horizontal = PageGutter),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             itemsIndexed(items, key = { index, item -> "top10:${item.type}:${item.id}:$index" }) { index, item ->
                 val rank = index + 1
-                val numberSize = if (rank >= 10) 76.sp else 96.sp
+                val numberSize = if (rank >= 10) 68.sp else 84.sp
                 Box(
-                    modifier = Modifier.width(if (rank >= 10) 172.dp else 156.dp),
+                    modifier = Modifier.width(if (rank >= 10) 178.dp else 162.dp).height(212.dp),
                 ) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .padding(bottom = 26.dp)
-                            .offset(x = (-2).dp),
+                            .padding(start = 4.dp, bottom = 38.dp),
                     ) {
                         Text(
                             text = rank.toString(),
